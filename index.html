@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Focus Todo Timer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════════ WELCOME ═══════════════ -->
+<section id="welcomeScreen" class="welcome-screen">
+  <div class="welcome-card">
+    <div class="brand-mark">
+      <div class="pulsedot"></div>
+      <span class="brand-label">Focus Timer</span>
+    </div>
+    <h1>Focus Todo Timer</h1>
+    <p>Open the workspace, add tasks, and work through them one at a time.<br>Tracking starts 5 minutes after the workspace opens.</p>
+    <button id="openAppBtn" class="primary-btn">Open Workspace →</button>
+  </div>
+</section>
+
+<!-- ═══════════════ MAIN APP ═══════════════ -->
+<div id="mainApp" class="main-app hidden">
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <div class="pulsedot" id="statusDot" style="width:7px;height:7px"></div>
+      <h1>Focus Todo Timer</h1>
+    </div>
+    <div class="session-pills">
+      <div class="session-pill">
+        <span class="p-label">Status</span>
+        <strong id="sessionStatus">Waiting</strong>
+      </div>
+      <div class="session-pill">
+        <span class="p-label">Starts in</span>
+        <strong id="delayCountdown">05:00</strong>
+      </div>
+      <div class="session-pill">
+        <div class="pill-dot amber" id="pillDot"></div>
+        <strong id="trackedWorkTime">00:00:00</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- CHART ROW: Pie + Task Strips -->
+  <div class="chart-row">
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Work Time Share</h2>
+        <span class="card-note">Tracked time</span>
+      </div>
+      <div class="chart-inner">
+        <div class="chart-wrap">
+          <canvas id="timePieChart" width="150" height="150"></canvas>
+        </div>
+        <ul id="chartLegend" class="chart-legend"></ul>
+      </div>
+    </div>
+
+    <div class="task-strips">
+
+      <!-- Current Task Strip -->
+      <div class="task-strip is-current">
+        <div class="strip-label">
+          <span class="strip-badge badge-current">Current</span>
+          <span class="strip-icon">⚡</span>
+        </div>
+        <div class="strip-divider"></div>
+        <div class="strip-content">
+          <div id="stripCurrentTitle" class="strip-title empty-label">No active task yet</div>
+          <div id="stripCurrentMeta" class="strip-meta" style="display:none">
+            <div class="strip-stat"><span class="s-label">Deadline&nbsp;</span><span class="s-val" id="stripCurDeadline">—</span></div>
+            <div class="strip-stat"><span class="s-label">Remaining&nbsp;</span><span class="s-val hi" id="stripCurRemaining">—</span></div>
+            <div class="strip-stat"><span class="s-label">Tracked&nbsp;</span><span class="s-val tracked" id="stripCurTracked">00:00:00</span></div>
+          </div>
+        </div>
+        <div>
+          <button id="completeTaskBtn" class="complete-btn" style="display:none">✓ Done</button>
+        </div>
+      </div>
+
+      <!-- Next Task Strip -->
+      <div class="task-strip is-next">
+        <div class="strip-label">
+          <span class="strip-badge badge-next">Next</span>
+          <span class="strip-icon">→</span>
+        </div>
+        <div class="strip-divider"></div>
+        <div class="strip-content">
+          <div id="stripNextTitle" class="strip-title empty-label">Nothing in queue</div>
+          <div id="stripNextMeta" class="strip-meta" style="display:none">
+            <div class="strip-stat"><span class="s-label">Deadline&nbsp;</span><span class="s-val" id="stripNextDeadline">—</span></div>
+            <div class="strip-stat"><span class="s-label">Remaining&nbsp;</span><span class="s-val" id="stripNextRemaining">—</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.task-strips -->
+  </div><!-- /.chart-row -->
+
+  <!-- BOTTOM GRID: Quick Add + Todo List -->
+  <div class="bottom-grid">
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Quick Add</h2>
+        <span class="card-note">Natural language parsing</span>
+      </div>
+      <div class="quick-add-row">
+        <input id="quickInput" type="text" placeholder="e.g. Finish report by tomorrow 5 PM, send slides by tonight 9 PM" />
+        <button id="analyzeBtn" class="primary-btn">Analyze & Add</button>
+      </div>
+      <div class="manual-add-grid">
+        <input id="taskTitle" type="text" placeholder="Task title" />
+        <input id="taskAssigned" type="datetime-local" />
+        <input id="taskDeadline" type="datetime-local" />
+        <button id="addTaskBtn" class="primary-btn">Add</button>
+      </div>
+    </div>
+
+    <div class="task-list-card">
+      <div class="card-head" style="margin-bottom:12px">
+        <h2>Todo List</h2>
+        <button id="clearAllBtn" class="danger-btn">Clear All</button>
+      </div>
+      <ul id="allTasksList" class="all-tasks-list"></ul>
+    </div>
+
+  </div><!-- /.bottom-grid -->
+
+  <!-- AMBIENT AUDIO -->
+  <div class="ambient-section">
+    <div class="ambient-header">
+      <div class="ambient-title-block">
+        <h2>Ambient Soundscape</h2>
+        <div class="ambient-subtitle">Weather-synced white noise · Focus audio</div>
+      </div>
+      <div class="weather-badge">
+        <span class="weather-icon" id="weatherIcon">🌤</span>
+        <div>
+          <div class="weather-cond" id="weatherCond">Detecting weather…</div>
+          <div class="weather-desc" id="weatherDesc">Loading local conditions</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Master play + volume -->
+    <div class="master-row">
+      <button class="play-btn" id="masterPlayBtn">▶</button>
+      <span class="vol-label">Master Volume</span>
+      <input type="range" class="vol-slider" id="masterVol" min="0" max="100" value="70">
+      <span class="vol-pct" id="masterPct">70%</span>
+    </div>
+
+    <!-- Track cards (built by JS) -->
+    <div class="track-grid" id="trackGrid"></div>
+
+    <!-- Scene presets -->
+    <div class="scene-row">
+      <span class="scene-label">Scenes</span>
+      <button class="scene-btn active" data-scene="weather">✦ Auto-Weather</button>
+      <button class="scene-btn" data-scene="rain">🌧 Rainy Day</button>
+      <button class="scene-btn" data-scene="storm">⛈ Storm</button>
+      <button class="scene-btn" data-scene="forest">🌿 Forest</button>
+      <button class="scene-btn" data-scene="night">🌙 Night</button>
+      <button class="scene-btn" data-scene="cafe">☕ Café</button>
+      <button class="scene-btn" data-scene="ocean">🌊 Ocean</button>
+    </div>
+  </div>
+
+</div><!-- /.main-app -->
+
+<script src="script.js"></script>
+</body>
+</html>
